@@ -33,7 +33,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
 
             TelnyxOpenApiClient client = await _telnyxClientUtil.Get(cancellationToken).NoSync();
 
-            var request = new MessagingCreateMessageRequest
+            var request = new CreateMessageRequest
             {
                 From = from,
                 To = to,
@@ -67,7 +67,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
 
             TelnyxOpenApiClient client = await _telnyxClientUtil.Get(cancellationToken).NoSync();
 
-            var request = new MessagingCreateMessageRequest
+            var request = new CreateMessageRequest
             {
                 From = from,
                 To = to,
