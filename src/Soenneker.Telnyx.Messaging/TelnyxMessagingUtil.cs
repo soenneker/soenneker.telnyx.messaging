@@ -15,6 +15,28 @@ namespace Soenneker.Telnyx.Messaging;
 /// <inheritdoc cref="ITelnyxMessagingUtil" />
 public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
 {
+
+
+
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSend =
+        LoggerMessage.Define<string?, string?>(LogLevel.Information, default, "Sending message from {From} to {To}");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSent =
+        LoggerMessage.Define<string?, string?>(LogLevel.Information, default, "Successfully sent message from {From} to {To}");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSendFailed =
+        LoggerMessage.Define<string?, string?>(LogLevel.Error, default, "Error sending message from {From} to {To}");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSendMms =
+        LoggerMessage.Define<string?, string?>(LogLevel.Information, default, "Sending MMS message from {From} to {To}");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSentMms =
+        LoggerMessage.Define<string?, string?>(LogLevel.Information, default, "Successfully sent MMS message from {From} to {To}");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logMmsFailed =
+        LoggerMessage.Define<string?, string?>(LogLevel.Error, default, "Error sending MMS message from {From} to {To}");
+    private static readonly Action<ILogger, string?, Exception?> _logGet =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "Getting message {MessageId}");
+    private static readonly Action<ILogger, string?, Exception?> _logReceived =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "Successfully retrieved message {MessageId}");
+    private static readonly Action<ILogger, string?, Exception?> _logGetFailed =
+        LoggerMessage.Define<string?>(LogLevel.Error, default, "Error getting message {MessageId}");
+
     private readonly ITelnyxClientUtil _telnyxClientUtil;
     private readonly ILogger<TelnyxMessagingUtil> _logger;
 
@@ -29,7 +51,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
     {
         try
         {
-            _logger.LogInformation("Sending message from {From} to {To}", from, to);
+            _logSend(_logger, from, to, null);
 
             TelnyxOpenApiClient client = await _telnyxClientUtil.Get(cancellationToken).NoSync();
 
@@ -44,7 +66,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
 
             SendMessage200Response? response = await client.Messages.PostAsync(request, cancellationToken: cancellationToken).NoSync();
 
-            _logger.LogInformation("Successfully sent message from {From} to {To}", from, to);
+            _logSent(_logger, from, to, null);
             return response?.Data;
         }
         catch (OperationCanceledException)
@@ -53,7 +75,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error sending message from {From} to {To}", from, to);
+            _logSendFailed(_logger, from, to, exception);
             return null;
         }
     }
@@ -63,7 +85,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
     {
         try
         {
-            _logger.LogInformation("Sending MMS message from {From} to {To}", from, to);
+            _logSendMms(_logger, from, to, null);
 
             TelnyxOpenApiClient client = await _telnyxClientUtil.Get(cancellationToken).NoSync();
 
@@ -79,7 +101,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
 
             SendMessage200Response? response = await client.Messages.PostAsync(request, cancellationToken: cancellationToken).NoSync();
 
-            _logger.LogInformation("Successfully sent MMS message from {From} to {To}", from, to);
+            _logSentMms(_logger, from, to, null);
             return response?.Data;
         }
         catch (OperationCanceledException)
@@ -88,7 +110,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error sending MMS message from {From} to {To}", from, to);
+            _logMmsFailed(_logger, from, to, exception);
             return null;
         }
     }
@@ -97,13 +119,13 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
     {
         try
         {
-            _logger.LogInformation("Getting message {MessageId}", messageId);
+            _logGet(_logger, messageId, null);
 
             TelnyxOpenApiClient client = await _telnyxClientUtil.Get(cancellationToken).NoSync();
 
             GetMessage200Response? response = await client.Messages[Guid.Parse(messageId)].GetAsync(cancellationToken: cancellationToken).NoSync();
 
-            _logger.LogInformation("Successfully retrieved message {MessageId}", messageId);
+            _logReceived(_logger, messageId, null);
             return response;
         }
         catch (OperationCanceledException)
@@ -112,7 +134,7 @@ public sealed class TelnyxMessagingUtil : ITelnyxMessagingUtil
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error getting message {MessageId}", messageId);
+            _logGetFailed(_logger, messageId, exception);
             return null;
         }
     }
