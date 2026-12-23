@@ -46,6 +46,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Telnyx.ClientUtil" Version="11.0.1124" />
+        <PackageReference Include="Soenneker.Telnyx.ClientUtil" Version="11.0.1125" />
     </ItemGroup>
 </Project>
